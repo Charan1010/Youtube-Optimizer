@@ -1,0 +1,12 @@
+.env
+.env.*
+*.key
+*.pem
+data/
+reports/
+*.csv
+*.zip
+*.joblib
+__pycache__/
+.pytest_cache/
+.venv/
