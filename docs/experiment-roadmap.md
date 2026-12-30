@@ -43,7 +43,7 @@ Start with a simple baseline, not a complicated black box.
 - For channels under 100 subscribers, R² remains negative (−0.407 → −0.381), so ranking settings for Tao is not yet reliable. Model error is substantial and outcomes are noisy.
 - Next: evaluate suitable regularization/nonlinear and Bayesian approaches with group-aware internal validation; compare calibration and small-channel performance. No selecting by repeatedly peeking at the locked test set.
 
-## Phase 5 — Validate before using the simulator (underway)
+## Phase 5 — Validate before using the simulator (V2 complete; repeat after new sample)
 
 - Compare holdout errors, error by subscriber bucket, calibration and learning curves.
 - Initial metadata learning curve: with 245/531/730/999 training rows, holdout log R² was 0.422/0.472/0.509/0.573. More relevant data may help; sample representativeness and low-subscriber coverage matter more than blindly collecting 10,000 rows.
@@ -51,7 +51,7 @@ Start with a simple baseline, not a complicated black box.
 - Snapshot views at different ages are not true fixed-horizon labels; age conditioning is a proxy. Public data can reveal associations, not establish causal effects.
 - **Go/no-go:** if the model does not add credible predictive value for Tao's context, do not label the predicted maximum as the best real-world configuration. Improve data or restrict recommendations to experiments.
 
-## Phase 6 — Candidate simulation (next)
+## Phase 6 — Candidate simulation (first exploratory run complete)
 
 Generate a finite feasible candidate space: real title options, description variants, relevant hashtags and tags, chapter presentation, upload timing, and valid thumbnail/edit options only where measured.
 
@@ -82,4 +82,4 @@ Evaluate 2,000–10,000 distinct feasible combinations if enough are meaningful.
 4. Update our estimates from actual outcomes, recalibrate for the channel, and choose the next feasible experiment.
 5. Repeat until incremental improvements are no longer meaningful.
 
-**Current position:** data collected; feature engineering and the first baseline are implemented; small-channel validation and exploratory candidate work are underway. No predictive simulation has been represented as real YouTube results.
+**Current position:** V2 completed and 3,024 actual candidate packages scored at fixed context. Small-channel temporal performance is still inadequate and models disagree on rankings. Bayesian optimization is on hold pending the dedicated under-100-subscriber collection and credible validation. See [V1/V2 results](results-v1.md). No predictive simulation has been represented as real YouTube results.

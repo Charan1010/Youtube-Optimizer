@@ -11,3 +11,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 
+youtube_benchmark/
+youtube_small_channels/
+*.parquet
