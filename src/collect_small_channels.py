@@ -17,6 +17,7 @@ def main():
  p.add_argument('--min-seconds',type=int,default=240)
  p.add_argument('--upload-pages',type=int,default=2)
  p.add_argument('--discovery-searches',type=int,default=24,help='Additional searches to discover distinct smaller creators (0..24)')
+ p.add_argument('--discovery-batch',choices=('initial','second'),default='initial',help='Use distinct discovery query batches instead of repeating identical searches')
  a=p.parse_args()
  if not (1<=a.max_subs<=10000 and 1<=a.target<=10000 and 1<=a.max_per_channel<=50 and 1<=a.upload_pages<=3 and 0<=a.discovery_searches<=24):p.error('invalid limits')
  key=os.environ.get('YOUTUBE_API_KEY')
@@ -31,7 +32,11 @@ def main():
  # New long-tail queries improve distinct-channel coverage; filter by size after channels.list.
  queries=[('agent_build','AI agent personal project walkthrough'),('agent_arch','agentic AI from scratch demo'),('agent_ops','deploy AI agent small project'),('rag','RAG pipeline side project'),('agentic_rag','agentic RAG project demo'),('mcp','MCP server personal project'),('kg','knowledge graph AI project walkthrough'),('orchestration','multi agent system personal project'),('tools','LLM function calling demo'),('evaluation','AI agent evaluation project'),('context','context engineering hands on project'),('media','AI video pipeline personal project')]
  bands=[(now-dt.timedelta(days=180),now),(cutoff,now-dt.timedelta(days=180))]
- searches=[(topic,query,lo,hi) for topic,query in queries for lo,hi in bands][:a.discovery_searches]
+ if a.discovery_batch=='second':
+  queries=[('agent_build','AI agent weekend project programming walkthrough'),('mcp','MCP server self hosted development demo'),('kg','graph RAG knowledge graph build tutorial'),('orchestration','LangGraph multi agent architecture project'),('rag','local RAG developer project walkthrough'),('case_study','LLM developer engineering case study demo'),('agent_arch','AI agent workflow architecture implementation'),('agent_ops','AI workflow automation deployment project'),('fullstack','AI app live coding engineering project'),('media','open source AI video generation workflow demo'),('evaluation','agent evaluation testing practical project'),('context','context engineering developer project tutorial')]
+  # Alternate age bands; distinct queries and new creators rather than another identical search.
+  searches=[(topic,q,*bands[i%len(bands)]) for i,(topic,q) in enumerate(queries)][:a.discovery_searches]
+ else:searches=[(topic,query,lo,hi) for topic,query in queries for lo,hi in bands][:a.discovery_searches]
  for idx,(topic,q,lo,hi) in enumerate(searches,1):
   d=api('search',{'part':'snippet','type':'video','q':q,'publishedAfter':timestamp(lo),'publishedBefore':timestamp(hi),'order':'date','maxResults':50,'relevanceLanguage':'en','fields':'items(id/videoId,snippet/channelId)'},key)
   for item in d.get('items',[]):
@@ -90,7 +95,7 @@ def main():
   with (out/name).open('w',encoding='utf-8',newline='') as f:
    w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(data)
  original_ids={s['video_id'] for s in seed}
- report={'snapshot_at':timestamp(now),'seed_small_channels':original_seed_channels,'discovery_search_calls':len(searches),'candidate_channels_before_size_filter':len(seed_by_channel),'verified_small_channels':len(channels),'candidate_ids':len(candidates),'eligible':len(rows),'achieved':len(chosen),'distinct_channels':len({r['channel_id'] for r in chosen}),'max_subscribers_exclusive':a.max_subs,'max_per_channel':a.max_per_channel,'original_seed_overlap':sum(r['video_id'] in original_ids for r in rows),'note':'Expansion by seed creator; not a representative random census. Review relevance of expanded uploads; topic labels are inherited from seed channels. Use channel-disjoint validation; deduplicate against original sample. Subscriber count is current, possibly rounded.'}
+ report={'snapshot_at':timestamp(now),'seed_small_channels':original_seed_channels,'discovery_batch':a.discovery_batch,'discovery_search_calls':len(searches),'candidate_channels_before_size_filter':len(seed_by_channel),'verified_small_channels':len(channels),'candidate_ids':len(candidates),'eligible':len(rows),'achieved':len(chosen),'distinct_channels':len({r['channel_id'] for r in chosen}),'max_subscribers_exclusive':a.max_subs,'max_per_channel':a.max_per_channel,'original_seed_overlap':sum(r['video_id'] in original_ids for r in rows),'note':'Expansion by seed creator; not a representative random census. Review relevance of expanded uploads; topic labels are inherited from seed channels. Use channel-disjoint validation; deduplicate against original sample. Subscriber count is current, possibly rounded.'}
  (out/'quality_report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
  print(json.dumps(report,indent=2))
 if __name__=='__main__':main()
