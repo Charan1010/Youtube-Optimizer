@@ -1,5 +1,7 @@
 # YouTube Environment Optimizer
 
+> **Data-use checkpoint:** Further third-party API collection and derived analytics are paused pending confirmation of the approved use case. The [V4 offline implementation](docs/experiment-v4-features.md) is available for permitted datasets; no new model score is claimed. Review [YouTube's developer policies](https://developers.google.com/youtube/terms/developer-policies-guide) before using the collection or modeling commands below.
+
 A reusable research project for evidence-based YouTube publishing decisions. The initial benchmark is AI-engineering videos. No fake engagement, automatic commenting, or policy evasion.
 
 ## Pipeline
